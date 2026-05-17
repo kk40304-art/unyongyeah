@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>제6과 복습 게임｜我的生日</title>
+<style>
+:root{--green:#22c55e;--red:#ef4444;--blue:#2563eb;--yellow:#fef3c7;--bg:#fff7ed;--card:#fff;--ink:#1f2937}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,"Noto Sans KR",sans-serif;background:linear-gradient(180deg,#fff7ed,#eff6ff);color:var(--ink)}
+.wrap{max-width:960px;margin:0 auto;padding:18px}.hero{background:#fff;border:3px solid #fed7aa;border-radius:28px;padding:22px;box-shadow:0 10px 24px rgba(0,0,0,.08);text-align:center}.hero h1{margin:0 0 8px;font-size:30px}.hero p{margin:6px 0;color:#64748b}.btn{border:0;border-radius:18px;padding:14px 22px;background:var(--blue);color:#fff;font-size:18px;font-weight:800;cursor:pointer;box-shadow:0 6px 0 #1e40af}.btn:active{transform:translateY(3px);box-shadow:0 3px 0 #1e40af}.btn.secondary{background:#64748b;box-shadow:0 6px 0 #334155}.topbar{display:flex;justify-content:space-between;gap:12px;align-items:center;margin:12px 0;flex-wrap:wrap}.pill{background:#fff;border:2px solid #e2e8f0;border-radius:999px;padding:10px 16px;font-weight:800}.panel{background:#fff;border-radius:26px;padding:20px;box-shadow:0 10px 24px rgba(0,0,0,.08);border:2px solid #e5e7eb}.hanzi{font-size:44px;font-weight:900;line-height:1.05}.pinyin{font-size:19px;color:#64748b;margin-top:8px}.meaning{font-size:24px;font-weight:900}.questionBox{text-align:center;background:#f8fafc;border-radius:24px;padding:28px;margin-bottom:20px;border:2px dashed #cbd5e1}.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.choice{background:#fff;border:3px solid #cbd5e1;border-radius:18px;padding:16px;min-height:72px;font-size:20px;font-weight:900;cursor:pointer}.choice.correct{border-color:var(--green);background:#dcfce7}.choice.wrong{border-color:var(--red);background:#fee2e2}.feedback{min-height:32px;font-weight:900;text-align:center;margin:12px;color:#334155}.hidden{display:none}.small{font-size:14px;color:#64748b}.slots,.bank{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;min-height:74px;padding:12px;border-radius:18px}.slots{background:#f0fdf4;border:2px dashed #86efac}.bank{background:#f8fafc;border:2px dashed #cbd5e1;margin-top:14px}.tile{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-width:72px;min-height:58px;background:#fff;border:2px solid #94a3b8;border-radius:14px;padding:6px 10px;font-weight:900;box-shadow:0 4px 0 #cbd5e1;cursor:grab;user-select:none}.tile .h{font-size:22px}.tile .p{font-size:12px;color:#64748b}.slot{min-width:78px;min-height:60px;background:#fff;border:2px dashed #94a3b8;border-radius:14px}.slot.filled{border-style:solid;border-color:#64748b}.resultLine{margin-top:12px;text-align:center;font-weight:900}.ok{color:var(--green)}.bad{color:var(--red)}.answer{background:#fffbeb;border:2px solid #fbbf24;border-radius:16px;padding:12px;margin-top:12px;text-align:center}.footerBtns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}@media(max-width:650px){.choices{grid-template-columns:1fr}.hanzi{font-size:36px}.wrap{padding:10px}.tile{min-width:62px}.hero h1{font-size:25px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<section id="start" class="hero">
+<h1>제6과 복습 게임 🎂</h1>
+<p>1단계: 단어 카드 / 2단계: 문장 만들기</p>
+<p class="small">중국어는 한자 위, 병음 아래로 표시됩니다.</p>
+<button class="btn" onclick="startGame()">시작하기</button>
+</section>
+
+<section id="game" class="hidden">
+<div class="topbar"><div class="pill" id="stageName">1단계 단어 카드</div><div class="pill" id="progress">1 / 1</div><div class="pill" id="score">점수 0</div></div>
+<div class="panel" id="cardStage">
+<div class="questionBox"><div class="hanzi" id="qHanzi"></div><div class="pinyin" id="qPinyin"></div></div>
+<div class="choices" id="choices"></div><div class="feedback" id="feedback"></div>
+<div class="footerBtns"><button class="btn secondary hidden" id="nextBtn" onclick="nextCard()">다음</button></div>
+</div>
+<div class="panel hidden" id="spellStage">
+<div class="questionBox"><div class="small">문장을 만들어 보세요.</div><div class="hanzi" id="promptHanzi"></div><div class="pinyin" id="promptPinyin"></div></div>
+<div class="slots" id="slots"></div>
+<div class="bank" id="bank"></div>
+<div class="resultLine" id="spellFeedback"></div>
+<div id="correctAnswer" class="answer hidden"></div>
+<div class="footerBtns"><button class="btn" onclick="checkSpell()">제출</button><button class="btn secondary hidden" id="spellNext" onclick="nextSpell()">다음</button></div>
+</div>
+</section>
+
+<section id="end" class="hero hidden"><h1 id="endTitle"></h1><p id="endText"></p><button class="btn" onclick="location.reload()">다시 시작</button></section>
+</div>
+<script>
+const vocab = [
+{h:'到',p:'dào',k:'도착하다 / ~까지'}, {h:'月',p:'yuè',k:'월 / 달'}, {h:'號',p:'hào',k:'날짜의 일 / 번호'},
+{h:'生日',p:'shēngrì',k:'생일'}, {h:'蛋糕',p:'dàngāo',k:'케이크'}, {h:'禮物',p:'lǐwù',k:'선물'},
+{h:'玩具',p:'wánjù',k:'장난감'}, {h:'書',p:'shū',k:'책'}, {h:'漫畫',p:'mànhuà',k:'만화'},
+{h:'快',p:'kuài',k:'빠르다 / 곧'}, {h:'好',p:'hǎo',k:'좋다'}, {h:'幾月幾號',p:'jǐ yuè jǐ hào',k:'몇 월 며칠'},
+{h:'今天',p:'jīntiān',k:'오늘'}, {h:'我的',p:'wǒ de',k:'나의'}, {h:'是',p:'shì',k:'~이다'}, {h:'吃',p:'chī',k:'먹다'}
+];
+const spells = [
+{prompt:['今天幾月幾號？','Jīntiān jǐ yuè jǐ hào?'], ans:[['今天','jīntiān'],['五月','wǔ yuè'],['五號','wǔ hào']]},
+{prompt:['你的生日幾月幾號？','Nǐ de shēngrì jǐ yuè jǐ hào?'], ans:[['我的','wǒ de'],['生日','shēngrì'],['是','shì'],['六月','liù yuè'],['八號','bā hào']]},
+{prompt:['今天是誰的生日？','Jīntiān shì shéi de shēngrì?'], ans:[['今天','jīntiān'],['是','shì'],['我的','wǒ de'],['生日','shēngrì']]},
+{prompt:['你要吃什麼？','Nǐ yào chī shénme?'], ans:[['我要','wǒ yào'],['吃','chī'],['蛋糕','dàngāo']]},
+{prompt:['這是什麼？','Zhè shì shénme?'], ans:[['這是','zhè shì'],['禮物','lǐwù']]},
+{prompt:['你喜歡什麼？','Nǐ xǐhuān shénme?'], ans:[['我','wǒ'],['喜歡','xǐhuān'],['漫畫','mànhuà']]},
+{prompt:['他喜歡什麼？','Tā xǐhuān shénme?'], ans:[['他','tā'],['喜歡','xǐhuān'],['玩具','wánjù']]},
+{prompt:['這本書好不好？','Zhè běn shū hǎo bù hǎo?'], ans:[['這本','zhè běn'],['書','shū'],['很好','hěn hǎo']]},
+{prompt:['公車怎麼樣？','Gōngchē zěnmeyàng?'], ans:[['公車','gōngchē'],['快','kuài'],['到了','dào le']]},
+{prompt:['你今天到哪裡？','Nǐ jīntiān dào nǎlǐ?'], ans:[['我','wǒ'],['今天','jīntiān'],['到','dào'],['台北','Táiběi']]},
+{prompt:['今天是幾號？','Jīntiān shì jǐ hào?'], ans:[['今天','jīntiān'],['是','shì'],['五號','wǔ hào']]},
+{prompt:['今天是幾月？','Jīntiān shì jǐ yuè?'], ans:[['今天','jīntiān'],['是','shì'],['五月','wǔ yuè']]},
+{prompt:['你要買什麼？','Nǐ yào mǎi shénme?'], ans:[['我要','wǒ yào'],['買','mǎi'],['禮物','lǐwù']]},
+{prompt:['你看什麼？','Nǐ kàn shénme?'], ans:[['我','wǒ'],['看','kàn'],['中文書','Zhōngwén shū']]},
+{prompt:['他看什麼？','Tā kàn shénme?'], ans:[['他','tā'],['看','kàn'],['日本漫畫','Rìběn mànhuà']]},
+{prompt:['你生日吃什麼？','Nǐ shēngrì chī shénme?'], ans:[['我','wǒ'],['生日','shēngrì'],['吃','chī'],['蛋糕','dàngāo']]},
+{prompt:['禮物在哪裡？','Lǐwù zài nǎlǐ?'], ans:[['禮物','lǐwù'],['在','zài'],['桌子上','zhuōzi shàng']]},
+{prompt:['你家有幾個人？','Nǐ jiā yǒu jǐ ge rén?'], ans:[['我家','wǒ jiā'],['有','yǒu'],['五個人','wǔ ge rén']]},
+{prompt:['你們班有幾個同學？','Nǐmen bān yǒu jǐ ge tóngxué?'], ans:[['我們班','wǒmen bān'],['有','yǒu'],['九個','jiǔ ge'],['同學','tóngxué']]},
+{prompt:['你喜歡夏天嗎？','Nǐ xǐhuān xiàtiān ma?'], ans:[['我','wǒ'],['喜歡','xǐhuān'],['夏天','xiàtiān']]}
+];
+function shuffle(a){return [...a].sort(()=>Math.random()-.5)}
+let cardIdx=0, spellIdx=0, score=0, cardQs=shuffle(vocab), locked=false;
+function startGame(){document.getElementById('start').classList.add('hidden');document.getElementById('game').classList.remove('hidden');showCard()}
+function updateTop(stage,cur,total){stageName.textContent=stage;progress.textContent=`${cur} / ${total}`;score.textContent=`점수 ${score}`}
+function showCard(){locked=false;nextBtn.classList.add('hidden');feedback.textContent='';let q=cardQs[cardIdx];qHanzi.textContent=q.h;qPinyin.textContent=q.p;updateTop('1단계 단어 카드',cardIdx+1,cardQs.length);let opts=shuffle([q.k,...shuffle(vocab.filter(v=>v.k!==q.k)).slice(0,3).map(v=>v.k)]);choices.innerHTML='';opts.forEach(o=>{let b=document.createElement('button');b.className='choice';b.textContent=o;b.onclick=()=>pickChoice(b,o,q.k);choices.appendChild(b)})}
+function pickChoice(btn,choice,ans){if(locked)return;locked=true;document.querySelectorAll('.choice').forEach(b=>{if(b.textContent===ans)b.classList.add('correct')});if(choice===ans){btn.classList.add('correct');score+=2;feedback.innerHTML='<span class="ok">정답!</span>'}else{btn.classList.add('wrong');feedback.innerHTML='<span class="bad">틀렸어요. 초록색 답을 보세요.</span>'}score.textContent=`점수 ${score}`;nextBtn.classList.remove('hidden')}
+function nextCard(){cardIdx++; if(cardIdx<cardQs.length) showCard(); else startSpell()}
+function startSpell(){cardStage.classList.add('hidden');spellStage.classList.remove('hidden');showSpell()}
+let selected=[];
+function makeTile(pair){let d=document.createElement('div');d.className='tile';d.draggable=true;d.dataset.h=pair[0];d.dataset.p=pair[1];d.innerHTML=`<span class="h">${pair[0]}</span><span class="p">${pair[1]}</span>`;d.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/plain',JSON.stringify(pair));d.classList.add('dragging')});d.addEventListener('dragend',()=>d.classList.remove('dragging'));d.onclick=()=>moveToSlot(d);return d}
+function showSpell(){selected=[];spellFeedback.textContent='';correctAnswer.classList.add('hidden');spellNext.classList.add('hidden');let q=spells[spellIdx];promptHanzi.textContent=q.prompt[0];promptPinyin.textContent=q.prompt[1];updateTop('2단계 문장 만들기',spellIdx+1,spells.length);slots.innerHTML='';bank.innerHTML='';q.ans.forEach(()=>{let s=document.createElement('div');s.className='slot';s.onclick=()=>{if(s.firstChild){bank.appendChild(s.firstChild);s.classList.remove('filled')}};slots.appendChild(s)});let distractors=shuffle([['我','wǒ'],['你','nǐ'],['他','tā'],['嗎','ma'],['也','yě'],['有','yǒu'],['喝','hē'],['早飯','zǎofàn']]).slice(0,4);shuffle([...q.ans,...distractors]).forEach(pair=>bank.appendChild(makeTile(pair)))}
+function moveToSlot(tile){let empty=[...slots.children].find(s=>!s.firstChild);if(empty){empty.appendChild(tile);empty.classList.add('filled')}}
+slots.addEventListener('dragover',e=>e.preventDefault());slots.addEventListener('drop',e=>{e.preventDefault();let dragging=document.querySelector('.dragging');let target=e.target.closest('.slot');if(dragging&&target&&!target.firstChild){target.appendChild(dragging);target.classList.add('filled')}});
+bank.addEventListener('dragover',e=>e.preventDefault());bank.addEventListener('drop',e=>{e.preventDefault();let dragging=document.querySelector('.dragging');if(dragging)bank.appendChild(dragging)});
+function checkSpell(){let q=spells[spellIdx];let got=[...slots.children].map(s=>s.firstChild?s.firstChild.dataset.h:'');let ans=q.ans.map(x=>x[0]);let ok=got.join('|')===ans.join('|');if(ok){score+=3;spellFeedback.innerHTML='<span class="ok">정답! 아주 좋아요.</span>';slots.style.borderColor='var(--green)'}else{spellFeedback.innerHTML='<span class="bad">틀렸어요. 정답을 확인하세요.</span>';slots.style.borderColor='var(--red)';correctAnswer.classList.remove('hidden');correctAnswer.innerHTML='<b>정답:</b><br>'+q.ans.map(x=>`<span class="tile"><span class="h">${x[0]}</span><span class="p">${x[1]}</span></span>`).join(' ')}spellNext.classList.remove('hidden');document.querySelector('#spellStage .btn').disabled=true;score.textContent=`점수 ${score}`}
+function nextSpell(){document.querySelector('#spellStage .btn').disabled=false;slots.style.borderColor='#86efac';spellIdx++;if(spellIdx<spells.length)showSpell();else endGame()}
+function endGame(){game.classList.add('hidden');end.classList.remove('hidden');let pct=Math.round(score/92*100); if(pct>100)pct=100;endTitle.textContent=`총점 ${pct}점`;endText.textContent=pct>=90?'정말 잘했어요! 아주 훌륭해요 🎉':'괜찮아요, 조금 더 연습해 봐요 💪'}
+</script>
+</body>
+</html>
